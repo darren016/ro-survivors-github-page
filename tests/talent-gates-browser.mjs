@@ -15,6 +15,51 @@ export async function verifyTalentGates(page, context, baseUrl) {
       check(required === expected, `Unexpected gate: ${node.id}`);
       if (required !== node.row * m.P) changedNodes++;
     }
+    const ultimateIds = [
+      "swordsman.0.bowling_bash", "swordsman.1.last_breath",
+      "mage.0.meteor", "mage.1.eternal_winter", "mage.2.soul_ward", "mage.2.lord_of_storms",
+      "archer.0.strafe_storm", "archer.1.siege_rain",
+      "acolyte.0.divine_judgement", "acolyte.1.blessing_mastery", "acolyte.2.fountain",
+      "thief.0.venom_splasher", "thief.1.hiding_mastery",
+      "merchant.0.vending", "merchant.1.cart_termination",
+      "taekwon.0.typhoon", "taekwon.1.celestial", "taekwon.2.soul_link",
+      "ninja.0.blaze_shuriken", "ninja.1.raigeki", "ninja.2.kunai_storm",
+      "gunslinger.0.full_buster", "gunslinger.1.last_stand", "gunslinger.2.hammer_of_god",
+    ];
+    check(ultimateIds.every(id => m.d[id]?.isUltimate
+      && m.d[id].maxRank === 1 && m.d[id].exclusiveGroup === "job-stage-1"),
+    "Every existing first-job ultimate has explicit stage metadata");
+    check(Object.values(m.d).filter(node => node.isUltimate).length === ultimateIds.length,
+      "No ordinary Rank 1 talent was inferred to be an ultimate");
+
+    const hero = t.make("acolyte");
+    hero.spec = 0;
+    hero.talents = {};
+    const firstBranch = Object.values(m.d).filter(node =>
+      node.job === "acolyte" && node.branch === 0 && node.row < 6)
+      .sort((a, b) => a.row - b.row || a.col - b.col);
+    const points = hero.talents;
+    const spent = () => Object.values(points).reduce((sum, rank) => sum + rank, 0);
+    for (const node of firstBranch) {
+      while (spent() < 30 && m.w(node, "acolyte", 50, points, 0))
+        points[node.id] = (points[node.id] ?? 0) + 1;
+    }
+    const selected = m.d["acolyte.0.divine_judgement"];
+    const locked = m.d["acolyte.1.blessing_mastery"];
+    check(spent() === 30 && m.w(selected, "acolyte", 50, points, 0),
+      "Acolyte can reach its legal first ultimate");
+    points[selected.id] = 1;
+    check(!m.w(locked, "acolyte", 50, points, 1),
+      "A selected ultimate blocks another branch in the same stage");
+    check(m.ultimateLockReason(locked, points, "acolyte")?.id === selected.id,
+      "The shared validator identifies the selected ultimate lock");
+    hero.spec = 1;
+    const lockedTree = parse(t.talentTreeHtml(hero, 1));
+    check(lockedTree.querySelector(`[data-t="${locked.id}"]`).classList.contains("locked"),
+      "The talent UI displays the competing ultimate as locked");
+    check(t.talentTooltip(hero, locked).body.textContent.includes(selected.name),
+      "The talent tooltip names the selected ultimate as the lock reason");
+
     const cases = [];
     for (const job of ["knight", "crusader"]) {
       const nodes = Object.values(m.d).filter(n => n.job === job && n.branch === 0)

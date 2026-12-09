@@ -33,9 +33,17 @@ function fixture({ saved = null, mvps = [], record = {} } = {}) {
   const summary = { time: 730, level: 10, kills: 3, win: true, stage: "pyramid",
     mvps: ["osiris"], killsBy: { ghostring: 1, deviling: 1, osiris: 1 },
     baseExp: 100, jobExp: 50, loot: [], cards: [], eggs: [] };
-  return { settle: (patch = {}) => context.Rw(structuredClone(hero), { ...summary, ...patch }),
+  return { context, settle: (patch = {}) => context.Rw(structuredClone(hero), { ...summary, ...patch }),
     state: () => achievements, notifications, hero: () => hero };
 }
+
+test("temporary Dev Mode second-job characters do not grant permanent promotion achievements", () => {
+  const f = fixture();
+  const ordinary = { ...f.hero(), promotion: undefined };
+  const temporary = { ...f.hero(), id: "dev-test", dev: true, promotion: "knight" };
+  f.context.js = () => [ordinary, temporary];
+  assert.deepEqual(f.context.wa().promotions, []);
+});
 
 test("a first pyramid clear credits one MVP kill, run and win while immediately unlocking the clear achievement", () => {
   const f = fixture();

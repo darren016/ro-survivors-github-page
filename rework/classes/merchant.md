@@ -1,6 +1,6 @@
 # 商人（Merchant）
 
-狀態：初步技能盤點；詳細重製尚未定案。適用[統一職業成長規則](../CLASS_PROGRESSION.md)。
+狀態：一轉天賦重製已實作，依[詳細重製規格](../FIRST_JOB_TALENT_REWORK_DETAILED.md)配置。適用[統一職業成長規則](../CLASS_PROGRESSION.md)。
 
 ## 現行一轉技能池
 
@@ -16,12 +16,18 @@ zeny_rain（金錢雨）、cart_rush（手推車衝鋒）
 
 mammonite, cart_revolution, vending, crazy_uproar, enlarge_weight
 
-## 分支與職業特色（提案）
+## 現行天賦分支
 
-金錢系、手推車系、戰鬥系候選；現行鍛造系應改名或重製，真正鍛造留給鐵匠。保留官方技能原型不代表保留現有改編機制。
+- **商業（23 節點）**：整合 Vending、zeny、Mammonite、吶喊與普攻強化。
+- **手推車（13 節點）**：強化 Cart Revolution、負重與生存。
 
-## 實作前稽核
+舊戰鬥分支中保留的節點遷移至商業；Hilt Binding、Armor Break、Adrenaline Rush、Meltdown 與 Maximize Power 已移除。露天商店精通保留 Vending 終極效果；手推車攻擊精通保留 Cart Revolution 單體增傷與速度效果。
 
-檢查 Hammer Fall、Maximize Power 等借用鐵匠的天賦；Zeny Rain 與 Mammonite 增傷連動天賦已移除。
+Hammer Fall 已改名為金錢重擊，不再借用鐵匠技能名稱；技能池維持 `mammonite, cart_revolution, vending, crazy_uproar, enlarge_weight`。
 
-官方技能原型及中文譯名須依選定的 RO 官方版本重新核對；被動、神祇及二轉技能尚未完整盤點。所有技能倍率、冷卻、節點與替代方案均未批准，不應直接交由程式代理自行定案。移除時遵循[技能系統驗收條件](../SKILL_SYSTEM.md)。
+
+## v0.5 技能擴充與二轉銜接（待設計／驗收）
+
+目標 6 招：保留五招，新增改裝手推車（Change Cart，原作外觀改裝改編為暫時強化手推車）。重型傷害／擊退、輕型速度／haste、裝甲防護為候選天賦方向，待確認是否需負重量系統；不先實作新資源模型。沿用現有 23/13 節點，先補足手推車選擇；鐵匠保留鍛造與武器精通、鍊金術師保留藥水與生命體，不提前借用。
+
+目前只更新文件；下一個程式任務為 [Dev Mode](../DEV_MODE.md)。技能須先獨立驗收，再接天賦及正式技能池。現行技能池與已實作紀錄不變。
